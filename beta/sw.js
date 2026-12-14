@@ -1,4 +1,4 @@
-const CACHE='alhue-shell-v060-beta-1';
+const CACHE='alhue-shell-v061-beta-1';
 const SHELL=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const urls=new Set(SHELL.map(p=>new URL(p,self.registration.scope).href));
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(p=>new Request(p,{cache:'reload'}))))));
