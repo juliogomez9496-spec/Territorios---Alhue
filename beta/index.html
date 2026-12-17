@@ -705,7 +705,7 @@ handle90.onclick=()=>{if(ignoreClick90){ignoreClick90=false;return;}sheetSize90(
 function requestLabels90(){if(labelsFrame90)return;labelsFrame90=requestAnimationFrame(()=>{labelsFrame90=0;paintLabels90();});}
 function halfway90(pts){if(pts.length<2)return pts[0];let a=pts.slice(1).map((p,i)=>dist(pts[i],p)),h=a.reduce((x,y)=>x+y,0)/2,i=0;while(i<a.length-1&&h>a[i])h-=a[i++];let k=a[i]?h/a[i]:0;return [pts[i][0]+(pts[i+1][0]-pts[i][0])*k,pts[i][1]+(pts[i+1][1]-pts[i][1])*k];}
 function paintLabels90(){
- numbers90.replaceChildren();
+ numbers90.replaceChildren();adaptLabels90();
  if(!cloudReady50||!mark60||!sel||!staged60||editorOpen||pick40||ui36.tab!=='map')return;
  let matrix=map.getScreenCTM(),rect=wrap60.getBoundingClientRect(),w=rect.width,h=rect.height;
  if(!matrix||w<40||h<60)return;
@@ -733,8 +733,19 @@ const panel90=drawPanel60;drawPanel60=function(){
  if(valid&&previous!==sheetBlock90)sheetSize90(1);
  if(previous===sheetBlock90)items90.scrollTop=scroll;
  if(valid&&mark60&&staged60){let n=Object.values(staged60).filter(Boolean).length;$('blockProgress40').textContent=n+' de '+Object.keys(staged60).length+' aceras trabajadas'+(isChanged60()?' · vista previa':'');hint60.textContent='Pulsa una acera para cambiar su estado. Guarda al terminar.';}
- if(!mark60||!valid)numbers90.replaceChildren();else requestLabels90();
+ if(!mark60||!valid)numbers90.replaceChildren();requestLabels90();
 };
+function adaptLabels90(){
+ if(!cloudReady50||ui36.tab!=='map')return;let matrix=map.getScreenCTM();if(!matrix)return;let px=Math.hypot(matrix.a,matrix.b);if(!Number.isFinite(px)||px<=0)return;
+ let byID=new Map(blockShapes40().map(b=>[b.id,b]));
+ for(let t of map.querySelectorAll('.blockLabel36')){
+  let b=byID.get(t.dataset.custom||t.textContent.trim());if(!b)continue;
+  let xs=b.pts.map(p=>p[0]),ys=b.pts.map(p=>p[1]),w=(Math.max(...xs)-Math.min(...xs))*px,h=(Math.max(...ys)-Math.min(...ys))*px;
+  let fs=Math.min(13,w/Math.max(2.5,t.textContent.length*.63),h*.6);
+  t.classList.toggle('tinyLabel90',fs<7.5);if(fs>=7.5){t.style.fontSize=(fs/px)+'px';t.style.strokeWidth=(1.6/px)+'px';}
+ }
+ if(mode==='simple'){for(let t of map.querySelectorAll('.street')){let fs=Math.max(8,Math.min(12,10*px));t.style.fontSize=(fs/px)+'px';t.style.strokeWidth=(1.5/px)+'px';}}else{for(let t of map.querySelectorAll('.street')){t.style.removeProperty('font-size');t.style.removeProperty('stroke-width');}}
+}
 const view90=view;view=function(){view90();requestLabels90();};
 if(typeof ResizeObserver==='function')new ResizeObserver(requestLabels90).observe(wrap60);
 window.addEventListener('resize',requestLabels90);
@@ -762,7 +773,8 @@ const mergeBlock90=button40('Unir aceras',()=>{
  begin33('merge',null);owner33=b.id;selected33.clear();paint33();update42();
 });
 const redefineButton90=button40('Redefinir aceras',beginRed90,'primary');
-$('afterActions42').append(mergeBlock90,redefineButton90,$('mergeSide'),$('splitSide'));
+const parentEdit90=button40('Ver manzana',()=>{let c=chosen();if(c?.kind==='side')chooseEdit90(blockShapes40().find(b=>b.id===c.block));});
+$('afterActions42').append(mergeBlock90,redefineButton90,$('mergeSide'),$('splitSide'),parentEdit90);
 $('mergeSide').textContent='Unir con otras aceras';$('splitSide').textContent='Dividir acera';
 function ring90(sides,completed){
  if(!Array.isArray(sides)||sides.length<2||sides.some(c=>c.pts.length<2))return null;
@@ -825,7 +837,7 @@ const applyPrev90=$('apply33').onclick;$('apply33').onclick=function(e){
 };
 const updatePrev90=update42;update42=function(){
  updatePrev90();let c=chosen(),active=editorOpen&&cloudRole50==='administrador'&&editorMode42!=='create'&&!draft&&!operation33,has=active&&c?.kind==='block'&&sides32(c.id).length>1;
- mergeBlock90.hidden=!has;redefineButton90.hidden=!has;mergeBlock90.disabled=redefineButton90.disabled=!net70||cloudSaving50||cloudPulling50;
+ mergeBlock90.hidden=!has;redefineButton90.hidden=!has;parentEdit90.hidden=!(active&&c?.kind==='side');mergeBlock90.disabled=redefineButton90.disabled=!net70||cloudSaving50||cloudPulling50;
  if(operation33==='redefine90')paintRed90();
  for(let p of paths)p.classList.toggle('editChosen90',!!(active&&c?.kind==='side'&&p.dataset.id===c.id));
  for(let p of blocks)p.classList.toggle('editChosen90',!!(active&&c?.kind==='block'&&p.dataset.block===c.id));
@@ -833,7 +845,7 @@ const updatePrev90=update42;update42=function(){
 };
 sheetSize90(1);
 
-const style90=document.createElement('style');style90.textContent="\nheader{padding:8px 12px!important}\n.brand36{gap:8px}.brand36 .logo36{width:34px;height:34px;border-radius:10px}.brand36 h2{font-size:19px}.progress36{margin-top:6px}#cloudBar50{gap:5px;padding-top:4px}#cloudBar50 button{min-height:32px}\n#floating{gap:4px}#floating button{min-height:38px;min-width:44px;padding:6px 9px}#mapTop36 button{min-height:38px;padding:7px 9px}\n#numbers90{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:hidden}\n#diagram60{display:none!important}\n#panel.sheet90:not([hidden]):not(.empty36){display:flex;flex-direction:column;overflow:hidden;max-height:52%;min-height:0;gap:4px;padding:5px 11px 7px}\n#panel.sheet90:not([hidden]):not(.empty36)[data-level=\"2\"]{max-height:67%}\n#panel.sheet90:not([hidden]):not(.empty36)[data-level=\"0\"]{max-height:30%}\n#panel.sheet90 #sheetHandle90{min-height:20px;height:20px;flex:none;width:100%;padding:0;margin:0;border:0;background:transparent;touch-action:none;position:relative;cursor:ns-resize}\n#sheetHandle90:after{content:\"\";position:absolute;left:50%;top:7px;width:42px;height:4px;border-radius:4px;background:var(--muted);transform:translateX(-50%)}\n#panel.sheet90 .sheetHead36,#panel.sheet90 #blockProgress40,#panel.sheet90 #hint60{flex:none}\n#panel.sheet90 #hint60{font-size:12px!important;margin:2px 0!important}\n#panel.sheet90 #items{overflow:auto;flex:1 1 auto;min-height:0;overscroll-behavior:contain;margin:2px 0;gap:5px}\n#panel.sheet90 .sideBtn60{padding:7px;min-height:48px;gap:1px}\n#panel.sheet90 .sideBtn60.worked60{background:color-mix(in srgb,var(--surface) 83%,#16a34a)}\n#panel.sheet90 .controls60{position:static;flex:none;display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:0;margin:2px 0 0}\n#panel.sheet90 .controls60 button{min-height:40px;font-size:12px;padding:5px;margin:0}\n#panel.sheet90 #save60{order:0;min-height:44px;font-size:14px}\n#panel.sheet90 #start60{grid-column:1/-1}\n#panel.sheet90 #cancel60{order:1}\n#panel.sheet90 #all60,#panel.sheet90 #none60{order:2}\n#panel.sheet90[data-level=\"0\"] #items,#panel.sheet90[data-level=\"0\"] #hint60,#panel.sheet90[data-level=\"0\"] #all60,#panel.sheet90[data-level=\"0\"] #none60{display:none!important}\n#panel.empty36 #sheetHandle90{display:none}\n#map .side.editChosen90{stroke:#05a9e3!important;stroke-width:5!important;opacity:1!important}\n#map .block.editChosen90{fill:#87c7e6!important;fill-opacity:.4!important}\n#map .blockLabel36{paint-order:stroke;stroke-linejoin:round}\n#map .street{stroke-linejoin:round}\n#nav36{flex:none}\n@media(max-height:570px){#panel.sheet90:not([hidden]):not(.empty36){max-height:58%}#panel.sheet90:not([hidden]):not(.empty36)[data-level=\"2\"]{max-height:72%}#panel.sheet90 #hint60{display:none}#panel.sheet90 .controls60 button{min-height:32px}}\n";document.head.append(style90);
+const style90=document.createElement('style');style90.textContent="\nheader{padding:8px 12px!important}\n.brand36{gap:8px}.brand36 .logo36{width:34px;height:34px;border-radius:10px}.brand36 h2{font-size:19px}.progress36{margin-top:6px}#cloudBar50{gap:5px;padding-top:4px}#cloudBar50 button{min-height:32px}\n#floating{gap:4px}#floating button{min-height:38px;min-width:44px;padding:6px 9px}#mapTop36 button{min-height:38px;padding:7px 9px}\n#numbers90{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:hidden}\n#diagram60{display:none!important}\n#panel.sheet90:not([hidden]):not(.empty36){display:flex;flex-direction:column;overflow:hidden;max-height:52%;min-height:0;gap:4px;padding:5px 11px 7px}\n#panel.sheet90:not([hidden]):not(.empty36)[data-level=\"2\"]{height:67%;max-height:67%}\n#panel.sheet90:not([hidden]):not(.empty36)[data-level=\"0\"]{max-height:30%}\n#panel.sheet90 #sheetHandle90{min-height:20px;height:20px;flex:none;width:100%;padding:0;margin:0;border:0;background:transparent;touch-action:none;position:relative;cursor:ns-resize}\n#sheetHandle90:after{content:\"\";position:absolute;left:50%;top:7px;width:42px;height:4px;border-radius:4px;background:var(--muted);transform:translateX(-50%)}\n#panel.sheet90 .sheetHead36,#panel.sheet90 #blockProgress40,#panel.sheet90 #hint60{flex:none}\n#panel.sheet90 #hint60{font-size:12px!important;margin:2px 0!important}\n#panel.sheet90 #items{overflow:auto;flex:1 1 auto;min-height:0;overscroll-behavior:contain;margin:2px 0;gap:5px}\n#panel.sheet90 .sideBtn60{padding:7px;min-height:48px;gap:1px}\n#panel.sheet90 .sideBtn60.worked60{background:color-mix(in srgb,var(--surface) 83%,#16a34a)}\n#panel.sheet90 .controls60{position:static;flex:none;display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:0;margin:2px 0 0}\n#panel.sheet90 .controls60 button{min-height:40px;font-size:12px;padding:5px;margin:0}\n#panel.sheet90 #save60{order:0;min-height:44px;font-size:14px}\n#panel.sheet90 #start60{grid-column:1/-1}\n#panel.sheet90 #cancel60{order:1}\n#panel.sheet90 #all60,#panel.sheet90 #none60{order:2}\n#panel.sheet90[data-level=\"0\"] #items,#panel.sheet90[data-level=\"0\"] #hint60,#panel.sheet90[data-level=\"0\"] #all60,#panel.sheet90[data-level=\"0\"] #none60{display:none!important}\n#panel.empty36 #sheetHandle90{display:none}\n#map .side.editChosen90{stroke:#05a9e3!important;stroke-width:5!important;opacity:1!important}\n#map .block.editChosen90{fill:#87c7e6!important;fill-opacity:.4!important}\n#map .blockLabel36{paint-order:stroke;stroke-linejoin:round}#map .tinyLabel90{display:none!important}\n#map .street{stroke-linejoin:round}\n#nav36{flex:none}\n@media(max-height:570px){#panel.sheet90:not([hidden]):not(.empty36){max-height:58%}#panel.sheet90:not([hidden]):not(.empty36)[data-level=\"2\"]{height:72%;max-height:72%}#panel.sheet90 #hint60{display:none}#panel.sheet90 .controls60 button{min-height:32px}}\n";document.head.append(style90);
 
 render();gpsModeUI60();boot70();
 
