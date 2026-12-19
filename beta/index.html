@@ -1050,11 +1050,20 @@ const css93=document.createElement('style');css93.textContent='.resetAll93{width
  function proportional910(p,f){let c=p.reduce((a,b)=>add910(a,mul910(b,1/p.length)),[0,0]);return p.map(a=>add910(c,mul910(sub910(a,c),f)));}
  function remapSides910(p,q,sides){
   let result=[];
-  for(let side of sides){let out=[];
-   for(let a of side){let m=closest910(a,p);if(m.d>.08)return null;out.push(add910(q[m.i],mul910(sub910(q[(m.i+1)%q.length],q[m.i]),m.t)));}
+  for(let side of sides){let out=[],maxOffset=0;
+   for(let a of side){
+    let m=closest910(a,p);if(m.d>5)return null;maxOffset=Math.max(maxOffset,m.d);
+    let vertex=p.reduce((best,v,i)=>len910(sub910(a,v))<best.d?{i,d:len910(sub910(a,v))}:best,{i:0,d:Infinity});
+    if(vertex.d<.02){out.push(q[vertex.i]);continue;}
+    let old=add910(p[m.i],mul910(sub910(p[(m.i+1)%p.length],p[m.i]),m.t));
+    let next=add910(q[m.i],mul910(sub910(q[(m.i+1)%q.length],q[m.i]),m.t));
+    if(m.d<.08)out.push(next);
+    else if(vertex.d<6)out.push(add910(a,sub910(q[vertex.i],p[vertex.i])));
+    else out.push(add910(a,sub910(next,old)));
+   }
    for(let i=1;i<out.length;i++){
     if(!withinSegment910(out[i-1],out[i],q))return null;
-    for(let t of [.25,.5,.75])if(closest910(add910(out[i-1],mul910(sub910(out[i],out[i-1]),t)),q).d>.08)return null;
+    for(let t of [.25,.5,.75])if(closest910(add910(out[i-1],mul910(sub910(out[i],out[i-1]),t)),q).d>Math.max(.08,maxOffset+1))return null;
    }
    result.push(out);
   }return result;
