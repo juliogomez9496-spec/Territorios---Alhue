@@ -1508,7 +1508,7 @@ const css93=document.createElement('style');css93.textContent='.resetAll93{width
   const box=[cx-w/2,cy-h/2,w,h];
   return box.every(Number.isFinite)?box:null;
  }
- let consultRendered913=false;
+ let consultRendered913=true;
  function consultMode913(){return cloudReady50&&ui36.tab==='map'&&!mark60&&!editorOpen&&!pick40&&!preview96&&!preview98&&mode!=='google';}
  const renderBefore913=render;
  render=function(){
@@ -1520,8 +1520,8 @@ const css93=document.createElement('style');css93.textContent='.resetAll93{width
    if(m&&rect.width>0&&rect.height>0)matrix={a:m.a,b:m.b,c:m.c,d:m.d,e:m.e,f:m.f};
   }
   const result=renderBefore913();
-  consultRendered913=consultMode913();
-  if(matrix&&consultRendered913){
+  consultRendered913=!mark60&&!editorOpen&&!pick40&&!preview96&&!preview98;
+  if(matrix&&consultMode913()){
    let next=wrap.getBoundingClientRect(),changed=Math.abs(next.width-rect.width)>.1||Math.abs(next.height-rect.height)>.1||Math.abs(next.left-rect.left)>.1||Math.abs(next.top-rect.top)>.1;
    if(changed){let box=resizeView913(matrix,next);if(box){v=box;view();}}
   }
