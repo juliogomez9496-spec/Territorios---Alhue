@@ -1506,8 +1506,7 @@ const css93=document.createElement('style');css93.textContent='.resetAll93{width
  document.head.append(selectionStyle912);
 
 
- // v0.9.13: preserve the screen-space map transform when the consultation card opens/closes.
- // The marking mode retains its intentional fit-to-block behavior.
+ // Preserve the screen-space map transform when the bottom card changes size.
  function resizeView913(m,r){
   const scale=Math.hypot(m.a,m.b),det=m.a*m.d-m.b*m.c;
   if(!(scale>0&&r.width>0&&r.height>0&&Math.abs(det)>1e-12))return null;
@@ -1521,7 +1520,7 @@ const css93=document.createElement('style');css93.textContent='.resetAll93{width
  let mapRendered914=true,lastMark914=false;
  function stableMap914(){return cloudReady50&&ui36.tab==='map'&&!editorOpen&&!pick40&&!preview96&&!preview98&&mode!=='google';}
  function revealBottom914(box,m,r,bounds){
-  if(!bounds||bounds.bottom<=r.top+r.height-22||bounds.top>=r.top+r.height||bounds.top<r.top+44)return box;
+  if(!bounds||bounds.bottom<=r.top+r.height-22||bounds.top<r.top+44)return box;
   const delta=Math.min(bounds.bottom-(r.top+r.height-22),bounds.top-(r.top+44));
   const det=m.a*m.d-m.b*m.c;
   if(!(delta>0&&Math.abs(det)>1e-12))return box;
@@ -1530,7 +1529,7 @@ const css93=document.createElement('style');css93.textContent='.resetAll93{width
  }
  const renderBefore913=render;
  render=function(){
-  const eligible=stableMap914(),panel=$('panel'),wrap=$('mapwrap');
+  const eligible=stableMap914(),wrap=$('mapwrap');
   let matrix=null,rect=null,bounds=null;
   if(eligible&&mapRendered914&&!fingers.size){
    const m=map.getScreenCTM();rect=wrap.getBoundingClientRect();
