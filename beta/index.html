@@ -1038,7 +1038,7 @@ const css93=document.createElement('style');css93.textContent='.resetAll93{width
  function closePreview96(){if(!preview96)return;preview96=false;document.documentElement.classList.remove('preview96');slot96.append(appearanceCard96);paintControls96();applyAppearance96();}
  function togglePreview96(on){
   if(cloudRole50!=='administrador'||saveBusy96)return;
-  if(on){if(editorOpen||mark60||pick40)return;ensureDraft96();switchTab36('map');if(ui36.tab!=='map')return;sel=null;render();preview96=true;document.documentElement.classList.add('preview96');$('panel').before(appearanceCard96);}
+  if(on){if(editorOpen||mark60||pick40)return;if(!vectorShown35)setVectors35(true);ensureDraft96();switchTab36('map');if(ui36.tab!=='map')return;sel=null;render();preview96=true;document.documentElement.classList.add('preview96');$('panel').before(appearanceCard96);}
   else{closePreview96();switchTab36('settings');}
   paintControls96();applyAppearance96();requestAnimationFrame(()=>view());
  }
@@ -1074,7 +1074,8 @@ const css93=document.createElement('style');css93.textContent='.resetAll93{width
   finally{saveBusy96=false;paintControls96();refreshAppearance96();}
  }
  const renderPrev96=render;render=function(){renderPrev96();applyAppearance96();};
- const visualPrev96=visual35;visual35=function(){visualPrev96();applyAppearance96();};
+ const visualPrev96=visual35;visual35=function(){visualPrev96();applyAppearance96();syncLegacyOpacity96();};
+ function syncLegacyOpacity96(){const el=$('fillOpacity');el.disabled=mode==='street';el.title=mode==='street'?'Usa Personalización cartográfica para ajustar el relleno de calles.':'';const label=el.previousElementSibling;if(label&&label.classList.contains('opacityLabel'))label.title=el.title;}
  const editPrev96=$('editToggle').onclick;$('editToggle').onclick=function(e){if(preview96)return;editPrev96.call(this,e);applyAppearance96();};
  const tabPrev96=switchTab36;switchTab36=function(t){if(preview96&&t!=='map'){if(saveBusy96)return;closePreview96();}return tabPrev96(t);};
  const upPrev96=map.onpointerup;map.onpointerup=function(e){if(preview96){fingers.delete(e.pointerId);return;}upPrev96.call(this,e);};
@@ -1090,6 +1091,7 @@ const css93=document.createElement('style');css93.textContent='.resetAll93{width
  body.contrast80 #map.appearance96 .side:not(.editChosen90){stroke-width:calc(3px * var(--strokeFactor96,1))}
  html.mark60 #map.appearance96 .side.draftDone60,html.mark60 #map.appearance96 .side.draftPending60{stroke-width:calc(5px * var(--strokeFactor96,1))!important}
  #map.streetRaster95.appearance96 .block:not(.sel):not(.chosen40):not(.editChosen90){fill-opacity:var(--fill96,.1)}
+ #map.streetRaster95.appearance96 .block.full:not(.sel):not(.chosen40):not(.editChosen90){fill-opacity: min(1,calc(var(--fill96,.1) * 1.8))}
  .appearanceCard96{padding:12px;display:grid;gap:8px}
  .appearanceCard96 h3,.appearanceCard96 p{margin:0}
  .range96 label,.nameRow96{display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;margin:0;padding:0;font-weight:600}
@@ -1103,7 +1105,7 @@ const css93=document.createElement('style');css93.textContent='.resetAll93{width
  html.preview96 #panel,html.preview96 #markButton60,html.preview96 #editQuick36,html.preview96 #focus40{display:none!important}
  html.preview96 #appearanceCard96 .range96 input{min-height:24px;margin:0}
  `;document.head.append(css96);
- paintControls96();applyAppearance96();
+ paintControls96();applyAppearance96();syncLegacyOpacity96();
 
 render();gpsModeUI60();boot70();
 
