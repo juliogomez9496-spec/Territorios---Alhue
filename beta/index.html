@@ -1198,13 +1198,15 @@ const css93=document.createElement('style');css93.textContent='.resetAll93{width
   more98.classList.toggle('hidden98',!(cloudRole50==='conductor'||preview98)||!current98().ocultos.some(k=>k!=='creditCompact'));
   document.documentElement.classList.toggle('compactCredit98',hidden98('creditCompact')&&['street','simple'].includes(mode));
   document.documentElement.classList.toggle('driverPreview98',preview98);
+  const brand=document.querySelector('.brand36');
+  if(brand)setHidden98(brand,['title','logo','town','refresh'].every(hidden98));
  }
  function paintBase98(){
   let st=current98(),custom=mode==='simple'&&st.estilo!=='actual';
   map.dataset.style98=custom?st.estilo:'actual';
   map.style.setProperty('--road98',st.ancho+'px');map.style.setProperty('--streetFont98',st.letras+'px');
   map.classList.toggle('hideStreet98',custom&&!st.nombres_calles);
-  if(custom){$('creditText').replaceChildren();let a=el40('a','© OpenStreetMap');a.href='https://www.openstreetmap.org/copyright';a.target='_blank';a.rel='noopener';$('creditText').append(a);$('creditText').title='Datos cartográficos locales derivados de OpenStreetMap · ODbL';}
+  if(custom){$('creditText').replaceChildren();let a=el40('a','© OpenStreetMap contributors');a.href='https://www.openstreetmap.org/copyright';a.target='_blank';a.rel='noopener';$('creditText').append(a);$('creditText').title='Datos cartográficos locales derivados de OpenStreetMap · ODbL';}
   else if(['street','simple'].includes(mode)){let a=el40('a','© OpenStreetMap contributors (ODbL)');a.href='https://www.openstreetmap.org/copyright';a.target='_blank';a.rel='noopener';$('creditText').replaceChildren(a);$('creditText').title='';}
   applyInterface98();requestLabels90();
  }
@@ -1318,6 +1320,7 @@ const css93=document.createElement('style');css93.textContent='.resetAll93{width
  .visibilityList98{display:grid;gap:3px}
  html.compactCredit98 #mapCredit{right:auto;max-width:100%;font-size:10px;padding:2px 5px;opacity:1}
  html.compactCredit98 #creditText a{font-size:10px}
+ html.driverPreview98 #cloudStatus50{font-style:italic}
  #map[data-style98="claro"]{--base98:#e8ece7;--roadColor98:#fff;--streetInk98:#20342b;--streetHalo98:#fff}
  #map[data-style98="minimal"]{--base98:#f5f5ef;--roadColor98:#fff;--streetInk98:#242b27;--streetHalo98:#fff}
  #map[data-style98="contraste"]{--base98:#dce2dd;--roadColor98:#fff;--streetInk98:#000;--streetHalo98:#fff}
