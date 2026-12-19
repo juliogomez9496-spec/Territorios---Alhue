@@ -1366,6 +1366,8 @@ const css93=document.createElement('style');css93.textContent='.resetAll93{width
   const title=group===card98?'Estilos del mapa e interfaz de conductores':group.querySelector(':scope > h3')?.textContent;
   if(title)accordion99(group,title);
  }
+ const previewCart99=togglePreview96;togglePreview96=function(on){const r=previewCart99(on);applyInterface98();return r;};
+ const closeCart99=closePreview96;closePreview96=function(){const r=closeCart99();applyInterface98();return r;};
  const css99=document.createElement('style');css99.textContent=`
  #panel.empty36{display:none!important}
  #settings36 .settingsAccordion99{padding:0!important;gap:0;overflow:hidden;margin:0 0 8px;display:block}
